@@ -66,7 +66,17 @@
     </div>
     <div class="lp-hero-img-wrap reveal-up reveal-delay-2">
       <div class="lp-hero-blob"></div>
-      <img src="assets/img/Chucky_Home.png" alt="Chucky mascota" class="lp-hero-img" data-hide-on-error/>
+      <!-- Chucky animado: imagen fija mientras carga (o con "reducir movimiento") y luego el video transparente -->
+      <div class="lp-hero-img" id="heroMedia">
+        <img src="assets/img/Chucky_Home.png" alt="Chucky saludando" class="lp-hero-poster" width="600" height="848" data-hide-on-error/>
+        <video class="lp-hero-anim" id="heroVideo" muted playsinline webkit-playsinline loop preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true">
+          <!-- WebM con transparencia real (Chrome, Edge, Firefox, Android) -->
+          <source src="assets/video/Chucky_Home.webm" type="video/webm"/>
+          <!-- MP4 H.264 (color arriba + máscara abajo): iPhone/iPad/Safari vía <canvas> -->
+          <source src="assets/video/Chucky_Home.mp4" type="video/mp4"/>
+        </video>
+        <canvas class="lp-hero-anim" id="heroCanvas" aria-hidden="true"></canvas>
+      </div>
     </div>
   </div>
   <!-- Aviso para deslizar (abajo de la portada): celular con un punto que baja.

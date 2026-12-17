@@ -49,7 +49,14 @@
 .lp-hero-img-wrap{flex:0 0 auto;position:relative;display:flex;align-items:center;justify-content:center}
 .lp-hero-blob{position:absolute;width:clamp(200px,44vw,340px);height:clamp(200px,44vw,340px);background:radial-gradient(ellipse,rgba(200,17,26,.11) 0%,transparent 70%);border-radius:50%;animation:blobPulse 5s ease-in-out infinite}
 @keyframes blobPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-.lp-hero-img{width:clamp(170px,36vw,300px);height:auto;animation:floatBody 4s ease-in-out infinite;position:relative;z-index:1}
+.lp-hero-img{width:clamp(170px,36vw,300px);aspect-ratio:600/848;animation:floatBody 4s ease-in-out infinite;position:relative;z-index:1}
+/* Chucky animado: poster + <video> (WebM con alfa) o <canvas> (MP4 color+máscara en iPhone) */
+.lp-hero-img>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.lp-hero-img>[hidden]{display:none}
+.lp-hero-img .lp-hero-anim{opacity:0;pointer-events:none}
+.lp-hero-img.mode-video .lp-hero-poster,.lp-hero-img.mode-stack .lp-hero-poster{opacity:0}
+.lp-hero-img.mode-video video.lp-hero-anim,.lp-hero-img.mode-stack canvas.lp-hero-anim{opacity:1}
+.lp-hero-img.mode-stack video.lp-hero-anim{opacity:.01}
 @keyframes floatBody{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-13px) rotate(1deg)}}
 @media(max-width:580px){.lp-hero-layout{flex-direction:column;align-items:center}.lp-hero-text{text-align:center;min-width:0}.lp-hero-brand .brand-good{text-align:center}.social-card{margin-left:auto;margin-right:auto}.lp-hero-img{width:clamp(150px,52vw,240px)}}
 @media(max-width:360px){.social-card{gap:12px}.socialContainer{width:46px;height:46px}}

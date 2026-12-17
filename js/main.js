@@ -21,6 +21,7 @@ import { initStickyHeader, initReveal, initHideOnError, initScrollHint } from '.
 import { initCarousels, scrollServices, scrollPolicies, goToPolicy } from './landing/carousels.js';
 import { renderLanding } from './landing/landing-cards.js';
 import { initChucky } from './landing/chucky-runner.js';
+import { initHeroVideo } from './landing/hero-video.js';
 import { $, el, clear, knifeIcon } from './utils/dom.js';
 import { fmt12, sortedBlocks } from './utils/format.js';
 
@@ -160,6 +161,7 @@ initScrollHint();
 initReveal();
 initHideOnError();
 initChucky();
+initHeroVideo();
 initActions();
 initChuckyIcons();
 initBooking();
