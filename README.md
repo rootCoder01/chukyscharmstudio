@@ -42,12 +42,24 @@ Los genera Pamela en la app (Estudio → Cortesías). Todos son únicos y de **u
 
 | Tipo | Formato | Cuándo sirve |
 | --- | --- | --- |
-| Ligado a una clienta | `CHK-XXXX` | Solo si en el paso 3 escribe el **mismo celular y el mismo correo** |
+| Ligado a una clienta | `CHK-XXXX` | Solo si en el paso 3 escribe el **mismo celular** |
 | Independiente | `CHK-XXXX-XXXX` | Para cualquier persona; no revisa ningún dato (ej. sorteos) |
 
 Códigos de prueba en `dev/demo-data.js`: `CHK-AAAA` (Alejandro), `CHK-7Q4M` (Mariana López,
-mariana.lopez@gmail.com / 55 8765 4321) y `CHK-H3RT-9KWP` (independiente). Para volver a
+55 8765 4321) y `CHK-H3RT-9KWP` (independiente). Para volver a
 usarlos borra `ccs_demo_used_waivers` en el localStorage del navegador.
+
+## Datos de la clienta (paso 3)
+
+- **Celular: obligatorio** (10 dígitos en México). Sin él no se avanza al pago. El servidor debe repetir la validación.
+- **Instagram: opcional.** Acepta `usuario`, `@usuario` o el enlace del perfil y siempre se guarda como `@usuario`.
+- Ya no se pide correo: la confirmación va por WhatsApp.
+
+## Agregar la cita al calendario (paso 5)
+
+`js/booking/add-to-calendar.js`. En iPhone/Mac abre un archivo `.ics`; en Android y computadora, Google Calendar
+con el evento lleno. La clienta siempre confirma con un toque: ninguna web puede escribir sola en el calendario.
+Si el servidor devuelve `calendarUrl` al reservar, en iPhone se usa ese enlace.
 
 ## Imágenes de Chucky en la reserva
 

@@ -15,8 +15,9 @@ import { openSlots } from './booking/slots.js';
 import { populateServices, syncNotasField, loadSavedData, forgetSavedData, submitClientForm, resetClientForm } from './booking/client-form.js';
 import { handleFiles, replaceFile, resetUploads } from './booking/uploads.js';
 import { applyWaiver, removeWaiver, resetWaiver } from './booking/waiver.js';
-import { initCardInputs, processPayment, resendEmail, resendWhatsapp, clearCardFields } from './booking/payment.js';
+import { initCardInputs, processPayment, resendWhatsapp, clearCardFields } from './booking/payment.js';
 import { downloadPDF } from './booking/receipt-pdf.js';
+import { addToCalendar, addToOtherCalendar, initCalendarButtons } from './booking/add-to-calendar.js';
 import { initStickyHeader, initReveal, initHideOnError, initScrollHint } from './landing/effects.js';
 import { initCarousels, scrollServices, scrollPolicies, goToPolicy } from './landing/carousels.js';
 import { renderLanding } from './landing/landing-cards.js';
@@ -50,7 +51,8 @@ const ACTIONS = {
   'pay': () => processPayment(),
   'download-pdf': () => downloadPDF(),
   'resend-whatsapp': () => resendWhatsapp(),
-  'resend-email': () => resendEmail(),
+  'add-calendar': () => addToCalendar(),
+  'add-calendar-other': () => addToOtherCalendar(),
   'reset': () => resetAll()
 };
 
@@ -75,6 +77,7 @@ function initActions() {
   $('fServicio').addEventListener('change', syncNotasField);
   $('fWaiver').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyWaiver(); } });
   initCardInputs();
+  initCalendarButtons();
 }
 
 /** Textos que dependen de los Ajustes: anticipo y horario del pie de página */

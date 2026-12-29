@@ -12,10 +12,12 @@
  *   GET  /public/studio                          → { settings, artists, landing }
  *        landing = { services: [{ id, title, text }], policies: [...] } (solo las visibles, en orden)
  *   GET  /public/availability?artistId=&from=&to= → { busy: [{ date:'YYYY-MM-DD', blockId }] }
- *   POST /public/payment-waivers/validate         { code, email, phone } → { valid, reason?, binding? }
- *        binding 'client' → el servidor exige que celular Y correo coincidan
+ *   POST /public/payment-waivers/validate         { code, phone } → { valid, reason?, binding? }
+ *        binding 'client' → el servidor exige que el celular coincida (y limita intentos)
  *        binding 'open'   → no revisa datos; solo que exista y no se haya usado
- *   POST /public/bookings                         { …, waiverCode? }     → { folio }
+ *   POST /public/bookings                         { …, client: { firstName, lastName, phone, instagram? }, waiverCode? } → { folio, calendarUrl? }
+ *        phone es OBLIGATORIO (el servidor lo vuelve a validar); instagram es opcional.
+ *        calendarUrl = enlace https al .ics de la cita, con un token imposible de adivinar.
  */
 import { CONFIG } from '../config.js';
 import { isoDate, sortedBlocks } from '../utils/format.js';
@@ -59,16 +61,15 @@ function demoBusy(D, artistId) {
   return seeded.concat(booked);
 }
 
-function demoValidate(D, code, email, phone) {
+function demoValidate(D, code, phone) {
   const w = (D.demoWaivers || []).find(x => x.code === code);
   if (!w) return { valid: false, reason: 'not_found' };
   if (lsGet(LS_USED).includes(code)) return { valid: false, reason: 'used' };
   // Independiente: no depende de ningún dato de la clienta.
   if (w.binding === 'open') return { valid: true, binding: 'open' };
-  // Ligado: deben coincidir los DOS datos (celular y correo).
-  const sameEmail = !!w.email && !!email && w.email.trim().toLowerCase() === String(email).trim().toLowerCase();
+  // Ligado: debe coincidir el celular (últimos 10 dígitos).
   const samePhone = !!w.phone && !!phone && digits(w.phone) === digits(phone);
-  if (!sameEmail || !samePhone) return { valid: false, reason: 'other_client' };
+  if (!samePhone) return { valid: false, reason: 'other_client' };
   return { valid: true, binding: 'client' };
 }
 
@@ -96,9 +97,9 @@ export const StudioAPI = Object.freeze({
   },
 
   /** Revisa un código sin cobro para esta clienta (sin gastarlo) */
-  async validateWaiver(code, email, phone) {
-    if (!demo) return http('/public/payment-waivers/validate', { method: 'POST', body: JSON.stringify({ code, email, phone }) });
-    return demoValidate(await getDemo(), code, email, phone);
+  async validateWaiver(code, phone) {
+    if (!demo) return http('/public/payment-waivers/validate', { method: 'POST', body: JSON.stringify({ code, phone }) });
+    return demoValidate(await getDemo(), code, phone);
   },
 
   /** Crea la cita. Si trae waiverCode, el código se gasta en este momento (un solo uso). */
@@ -106,7 +107,7 @@ export const StudioAPI = Object.freeze({
     if (!demo) return http('/public/bookings', { method: 'POST', body: JSON.stringify(payload) });
     const D = await getDemo();
     if (payload.waiverCode) {
-      const v = demoValidate(D, payload.waiverCode, payload.client.email, payload.client.phone);
+      const v = demoValidate(D, payload.waiverCode, payload.client.phone);
       if (!v.valid) throw new Error('WAIVER_' + v.reason);
       lsSet(LS_USED, lsGet(LS_USED).concat(payload.waiverCode));
     }

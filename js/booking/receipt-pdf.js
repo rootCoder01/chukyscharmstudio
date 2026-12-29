@@ -116,8 +116,8 @@ export async function downloadPDF() {
       ['Servicio', b.servicioLabel || 'N/D'],
       ['Fecha', longDate(b.date)],
       ['Horario', b.slot.label],
-      ['Correo', b.email],
       ['Teléfono', b.tel],
+      ...(b.instagram ? [['Instagram', b.instagram]] : []),
       ['Anticipo', b.waiverCode ? 'Cubierto con código ' + b.waiverCode : depositText() + ' - PAGADO'],
       ['Notas', b.notas || 'Sin notas adicionales'],
       ['Imágenes', state.uploadedFiles.length ? state.uploadedFiles.length + ' imagen(es) de referencia en las páginas siguientes' : 'Sin imágenes de referencia']

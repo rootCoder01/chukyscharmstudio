@@ -12,7 +12,7 @@ import { fmtMoney } from '../utils/format.js';
 
 /**
  * Dos tipos de código, con el mismo alfabeto que la app (sin 0/O ni 1/I):
- *   CHK-XXXX       → ligado a UNA clienta: sirve solo si el celular Y el correo coinciden.
+ *   CHK-XXXX       → ligado a UNA clienta: sirve solo si el celular coincide.
  *   CHK-XXXX-XXXX  → independiente: no depende de ningún dato; quien lo tenga puede usarlo
  *                    una vez. Es más largo porque no hay dato que lo proteja: 8 caracteres
  *                    son más de un billón de combinaciones, imposibles de adivinar.
@@ -25,7 +25,7 @@ export const WAIVER_ERRORS = Object.freeze({
   format: 'Revisa el código: tiene la forma CHK-7Q4M o CHK-7Q4M-K9TW.',
   not_found: 'Ese código no existe. Revisa que esté bien escrito.',
   used: 'Este código ya se usó. Cada código sirve para una sola cita.',
-  other_client: 'Este código es personal y no coincide con tus datos. Usa el mismo celular y correo que diste al estudio (en el paso 3).',
+  other_client: 'Este código es personal y no coincide con tus datos. Usa el mismo celular que diste al estudio (en el paso 3).',
   network: 'No pudimos revisar el código. Revisa tu conexión e intenta de nuevo.'
 });
 
@@ -50,7 +50,7 @@ export async function applyWaiver() {
   btn.disabled = true;
   btn.textContent = 'Revisando…';
   try {
-    const r = await StudioAPI.validateWaiver(code, state.booking.email, state.booking.tel);
+    const r = await StudioAPI.validateWaiver(code, state.booking.tel);
     if (!r.valid) return fail(WAIVER_ERRORS[r.reason] || WAIVER_ERRORS.not_found);
     state.booking.waiverCode = code;
     renderWaiverState();

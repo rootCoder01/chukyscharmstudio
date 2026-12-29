@@ -47,7 +47,7 @@ export async function processPayment() {
   const b = state.booking;
   const hasCode = !!b.waiverCode;
   if (!hasCode && !validCardForm()) return fail('Por favor corrige los campos de pago marcados.');
-  if (!b.nombre || !state.selDate || !state.selSlot) return fail('Datos de cita incompletos. Regresa al paso 1.');
+  if (!b.nombre || !b.tel || !state.selDate || !state.selSlot) return fail('Datos de cita incompletos. Regresa al paso 1.');
   gErr.classList.remove('show');
 
   const btn = $('payBtn');
@@ -62,11 +62,12 @@ export async function processPayment() {
       date: isoDate(b.date),
       blockId: b.slot.key,
       serviceId: b.servicio,
-      client: { firstName: b.nombre, lastName: b.apellido, email: b.email, phone: b.tel },
+      client: { firstName: b.nombre, lastName: b.apellido, phone: b.tel, instagram: b.instagram || null },
       notes: b.notas || '',
       waiverCode: b.waiverCode || null
     });
     b.folio = result.folio;
+    b.calendarUrl = result.calendarUrl || null; // solo en modo nube (ver add-to-calendar.js)
     state.paymentDone = true;
     clearCardFields(); // los datos de tarjeta no se quedan en la página
     confirmBooking();
@@ -103,8 +104,8 @@ function confirmBooking() {
     row('Servicio', b.servicioLabel || 'N/D'),
     row('Fecha', longDate(b.date)),
     row('Horario', b.slot.label),
-    row('Correo', b.email),
     row('Teléfono', b.tel),
+    ...(b.instagram ? [row('Instagram', b.instagram)] : []),
     deposit
   );
   goStep(5);
@@ -120,6 +121,5 @@ export function showActionMsg(msg) {
   setTimeout(() => { n.textContent = ''; }, 4000);
 }
 
-/** Simulados: en producción los envía el servidor */
-export function resendEmail() { if (state.paymentDone) showActionMsg(`Confirmación enviada a ${state.booking.email} ✉`); }
+/** Simulado: en producción lo envía el servidor */
 export function resendWhatsapp() { if (state.paymentDone) showActionMsg(`Comprobante enviado por WhatsApp al ${state.booking.tel}`); }

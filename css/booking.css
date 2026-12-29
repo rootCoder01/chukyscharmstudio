@@ -255,6 +255,11 @@
 .confirm-val{font-weight:700;color:var(--text);text-align:right;overflow-wrap:anywhere}
 .receipt-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .receipt-actions .cta-btn{font-size:14px;padding:11px}
+.receipt-actions .receipt-wide{grid-column:1/-1}
+/* Agregar la cita al calendario del celular */
+.calendar-add{margin-bottom:16px}
+.calendar-other{background:none;border:none;min-height:44px;padding:8px 10px;color:var(--accent-dark);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer}
+.calendar-other:hover{color:var(--accent)}
 
 /* ─── AJUSTES QUE ANTES ERAN style="..." ─── */
 .btn-change-mani{margin:10px 0 0}

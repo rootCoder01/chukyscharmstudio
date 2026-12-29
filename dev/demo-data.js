@@ -5,7 +5,7 @@
  *   settings  → Estudio → Ajustes (bloques, días, servicios, anticipo)
  *   artists   → Equipo (artistas activas, foto y especialidades)
  *   demoBusy  → bloques ocupados = las mismas citas de prueba de la app (sin datos de clientas)
- *   demoWaivers → códigos sin cobro de prueba (ligados a celular+correo, o independientes)
+ *   demoWaivers → códigos sin cobro de prueba (ligados al celular, o independientes)
  *
  * ⚠ Esta carpeta NO se publica cuando la web use el servidor: los códigos de prueba
  *   quedarían a la vista de cualquiera. En producción los códigos solo los conoce el servidor.
@@ -56,11 +56,11 @@ const DEMO_DATA = {
 
   // Códigos sin cobro de PRUEBA (en la nube se validan en el servidor, nunca en la página).
   // Todos son de un solo uso.
-  //   binding 'client' → solo para esa clienta: deben coincidir celular Y correo.
+  //   binding 'client' → solo para esa clienta: debe coincidir el celular.
   //   binding 'open'   → independiente: funciona sin revisar ningún dato.
   demoWaivers: [
-    { code: 'CHK-AAAA', binding: 'client', clientName: 'Alejandro Osorio', email: 'alejandroyahir.72@gmail.com', phone: '55 6226 4236' },
-    { code: 'CHK-7Q4M', binding: 'client', clientName: 'Mariana López',    email: 'mariana.lopez@gmail.com',     phone: '55 8765 4321' },
+    { code: 'CHK-AAAA', binding: 'client', clientName: 'Alejandro Osorio', phone: '55 6226 4236' },
+    { code: 'CHK-7Q4M', binding: 'client', clientName: 'Mariana López',    phone: '55 8765 4321' },
     { code: 'CHK-H3RT-9KWP', binding: 'open', label: 'Sorteo de Instagram' }
   ],
 

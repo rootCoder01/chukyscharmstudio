@@ -272,23 +272,23 @@
           <p class="field-error" id="errApellido">Ingresa tu apellido</p>
         </div>
         <div>
-          <label class="field-label">Correo electrónico *</label>
-          <input class="field-input" type="email" id="fEmail" placeholder="pamela@correo.com"/>
-          <p class="field-error" id="errEmail">Ingresa un correo válido (ej: nombre@dominio.com)</p>
-        </div>
-        <div>
-          <label class="field-label">Número Celular *</label>
+          <label class="field-label" for="fTel">Número Celular (WhatsApp) *</label>
           <div class="phone-row">
-            <select class="field-input phone-prefix" id="fPrefix">
+            <select class="field-input phone-prefix" id="fPrefix" aria-label="Lada del país">
               <option value="+52">🇲🇽 +52</option><option value="+1">🇺🇸 +1</option>
               <option value="+34">🇪🇸 +34</option><option value="+57">🇨🇴 +57</option>
               <option value="+54">🇦🇷 +54</option><option value="+56">🇨🇱 +56</option>
               <option value="+51">🇵🇪 +51</option><option value="+58">🇻🇪 +58</option>
               <option value="+55">🇧🇷 +55</option><option value="+44">🇬🇧 +44</option>
             </select>
-            <input class="field-input phone-number" type="tel" id="fTel" placeholder="55 1234 5678"/>
+            <input class="field-input phone-number" type="tel" id="fTel" placeholder="55 1234 5678" maxlength="20" inputmode="tel" autocomplete="tel-national" required aria-describedby="errTel"/>
           </div>
-          <p class="field-error" id="errTel">Ingresa un número de teléfono válido (8-12 dígitos)</p>
+          <p class="field-error" id="errTel">Ingresa tu número de celular</p>
+        </div>
+        <div>
+          <label class="field-label" for="fInstagram">Instagram (Opcional)</label>
+          <input class="field-input" type="text" id="fInstagram" placeholder="@tu_usuario" maxlength="80" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="errInstagram"/>
+          <p class="field-error" id="errInstagram">Revisa tu usuario: solo letras, números, puntos y guiones bajos (ej: @tu_usuario)</p>
         </div>
         <div class="form-full">
           <label class="save-data" for="fGuardar">
@@ -296,7 +296,7 @@
             <span class="save-data-box" aria-hidden="true"></span>
             <span class="save-data-text">
               <strong>Guardar mis datos para futuras citas</strong>
-              <small>Tu nombre, apellido, correo y celular se guardan solo en este dispositivo para llenar el formulario la próxima vez.</small>
+              <small>Tu nombre, apellido, celular e Instagram se guardan solo en este dispositivo para llenar el formulario la próxima vez.</small>
             </span>
           </label>
           <p class="saved-data-note" id="savedDataNote">✓ Llenamos el formulario con tus datos guardados.<button type="button" data-action="forget-data">Borrar mis datos</button></p>
@@ -355,7 +355,7 @@
           <button class="waiver-btn" type="button" id="waiverBtn" data-action="apply-waiver">Aplicar</button>
         </div>
         <p class="field-error" id="errWaiver"></p>
-        <p class="waiver-hint" id="waiverHint">Si el estudio te envió un código por WhatsApp o correo, escríbelo aquí y no pagas el anticipo. Si es un código personal, usa el mismo celular y correo que diste al estudio.</p>
+        <p class="waiver-hint" id="waiverHint">Si el estudio te envió un código por WhatsApp, escríbelo aquí y no pagas el anticipo. Si es un código personal, usa el mismo celular que diste al estudio.</p>
         <div class="waiver-ok" id="waiverOk"><span id="waiverOkText"></span><button type="button" data-action="remove-waiver">Quitar</button></div>
       </div>
       <div id="cardFields">
@@ -411,13 +411,17 @@
         <canvas class="success-anim" id="successCanvas" aria-hidden="true"></canvas>
       </div>
       <p class="success-title">¡Cita Confirmada!</p>
-      <p class="success-sub">Hemos enviado la confirmación a tu correo y por WhatsApp.<br>¡Te esperamos con muchas ganas!</p>
+      <p class="success-sub">Hemos enviado la confirmación a tu WhatsApp.<br>¡Te esperamos con muchas ganas!</p>
       <div class="confirm-card" id="confirmCard"></div>
+      <!-- Guardar la cita en el calendario del celular (js/booking/add-to-calendar.js) -->
+      <div class="calendar-add">
+        <button class="cta-btn" type="button" data-action="add-calendar">📅 Agregar a mi calendario</button>
+        <button class="calendar-other" type="button" id="calOther" data-action="add-calendar-other">¿Usas otro calendario?</button>
+      </div>
       <div class="receipt-actions">
         <button class="cta-btn" type="button" data-action="download-pdf">⬇ Descargar comprobante PDF</button>
         <button class="cta-btn" type="button" data-action="resend-whatsapp">💬 Reenviar por WhatsApp</button>
-        <button class="cta-btn" type="button" data-action="resend-email">✉ Reenviar por correo</button>
-        <button class="cta-btn" type="button" data-action="reset">+ Reservar otra cita</button>
+        <button class="cta-btn receipt-wide" type="button" data-action="reset">+ Reservar otra cita</button>
       </div>
       <p id="successActionMsg" class="success-action-msg" aria-live="polite"></p>
     </div>
