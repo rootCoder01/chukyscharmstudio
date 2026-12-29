@@ -183,6 +183,7 @@
 
 /* ─── GUARDAR DATOS PARA FUTURAS CITAS (Paso 3) ─────────────────────────────── */
 .save-data{position:relative;display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border:2px dashed var(--accent-navy);border-radius:14px;background:rgba(26,26,140,.05);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:background .2s}
+.save-data-alert{margin-top:12px}
 .save-data input{position:absolute;opacity:0;width:0;height:0}
 .save-data-box{flex:0 0 22px;height:22px;border:2px solid var(--accent-navy);border-radius:6px;display:flex;align-items:center;justify-content:center;transition:all .15s;margin-top:1px;background:var(--white)}
 .save-data input:checked+.save-data-box{background:var(--accent-navy)}

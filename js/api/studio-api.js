@@ -9,7 +9,7 @@
  * El resto de la página nunca sabe de dónde vienen los datos: solo llama estas funciones.
  *
  * Contrato del servidor (endpoints públicos, sin datos de otras clientas):
- *   GET  /public/studio                          → { settings, artists, landing }
+ *   GET  /public/studio                          → { settings, contact, artists, landing }
  *        landing = { services: [{ id, title, text }], policies: [...] } (solo las visibles, en orden)
  *   GET  /public/availability?artistId=&from=&to= → { busy: [{ date:'YYYY-MM-DD', blockId }] }
  *   POST /public/payment-waivers/validate         { code, phone } → { valid, reason?, binding? }
@@ -82,8 +82,8 @@ export const StudioAPI = Object.freeze({
     const D = await getDemo();
     // El servidor real solo manda las cards visibles; aquí se imita ese filtro.
     const visibleOnly = list => (list || []).filter(c => c.visible !== false);
-    const landing = D.landing ? { services: visibleOnly(D.landing.services), policies: visibleOnly(D.landing.policies) } : null;
-    return { settings: D.settings, artists: D.artists, landing };
+    const landing = D.landing ? { services: visibleOnly(D.landing.services), policies: visibleOnly(D.landing.policies), videos: D.landing.videos || null, intro: D.landing.intro || null } : null;
+    return { settings: D.settings, contact: D.contact, artists: D.artists, landing };
   },
 
   /** Bloques ocupados de una artista entre dos fechas → [{ date:'YYYY-MM-DD', blockId }] */

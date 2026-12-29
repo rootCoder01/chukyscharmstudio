@@ -5,6 +5,7 @@
  * importan y lo leen o modifican; así no hay variables globales sueltas en window.
  */
 import { StudioAPI } from '../api/studio-api.js';
+import { normalizeContact } from '../landing/contact.js';
 import { dayKey, fmt12, fmtMoney, sortedBlocks, toMin } from '../utils/format.js';
 
 export const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -16,6 +17,7 @@ export const state = {
   settings: null,          // { workDays, blocks, services, depositAmount }
   slots: [],               // [{ key: blockId, start, end, label }]
   serviceLabels: { otro: 'Otro' },
+  contact: null,           // teléfono, redes y dirección listos para usar (landing/contact.js)
   artists: [],             // [{ id, name, image, specialties, busySlots:{ 'YYYY-M-D':[blockId] } }]
 
   // Lo que elige la clienta
@@ -35,6 +37,7 @@ export const state = {
 /** Convierte los datos del estudio (mismo formato que la app) en lo que usa la página */
 export function applyStudioData(data) {
   state.settings = data.settings;
+  state.contact = normalizeContact(data.contact);
   state.slots = sortedBlocks(data.settings.blocks).map(b => ({ key: b.id, start: b.start, end: b.end, label: `${fmt12(b.start)} – ${fmt12(b.end)}` }));
   state.artists = (data.artists || []).map(a => ({
     id: String(a.id), name: a.name, image: a.photoUrl || '', specialties: a.specialties || [], busySlots: {},

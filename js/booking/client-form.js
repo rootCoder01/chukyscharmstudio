@@ -109,6 +109,7 @@ export function submitClientForm() {
     nombre, apellido, instagram,
     tel: prefix + ' ' + tel,
     notas: $('fNotas').value,
+    avisos: $('fAvisos').checked, // permiso para el WhatsApp de "se liberó un espacio"
     slot: state.selSlot,
     servicio,
     servicioLabel: state.serviceLabels[servicio] || servicio
@@ -128,6 +129,7 @@ export function resetClientForm() {
   $('fServicio').value = '';
   syncNotasField();
   $('fGuardar').checked = false;
+  $('fAvisos').checked = false; // el permiso se pide en cada reserva, nunca viene marcado
   $('savedDataNote').classList.remove('show');
   $('formGlobalErr').classList.remove('show');
 }

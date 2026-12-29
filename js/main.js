@@ -12,6 +12,7 @@ import { goStep, goStepSafe } from './booking/steps.js';
 import { initManiCarousel, maniCarouselNav, highlightManiCards } from './booking/artists-carousel.js';
 import { openCalendar, renderCal, goToday, prevMonth, nextMonth } from './booking/calendar.js';
 import { openSlots } from './booking/slots.js';
+import { openSlotFromLink } from './booking/slot-link.js';
 import { populateServices, syncNotasField, loadSavedData, forgetSavedData, submitClientForm, resetClientForm, checkInstagram } from './booking/client-form.js';
 import { handleFiles, replaceFile, resetUploads } from './booking/uploads.js';
 import { applyWaiver, removeWaiver, resetWaiver } from './booking/waiver.js';
@@ -21,6 +22,8 @@ import { addToCalendar, addToOtherCalendar, initCalendarButtons } from './bookin
 import { initStickyHeader, initReveal, initHideOnError, initScrollHint } from './landing/effects.js';
 import { initCarousels, scrollServices, scrollPolicies, goToPolicy } from './landing/carousels.js';
 import { renderLanding } from './landing/landing-cards.js';
+import { renderContact, renderIntro } from './landing/contact.js';
+import { initStudioVideo } from './landing/studio-video.js';
 import { initChucky } from './landing/chucky-runner.js';
 import { initHeroVideo } from './landing/hero-video.js';
 import { $, el, clear, knifeIcon } from './utils/dom.js';
@@ -101,7 +104,7 @@ function renderStudioTexts() {
   const footer = clear($('footerHours'));
   footer.append(days, el('br'), hours);
   if (closed.length) {
-    const txt = closed.map(d => NAMES[d].toLowerCase() + 's').join(', ');
+    const txt = closed.map(d => NAMES[d].toLowerCase().replace(/o$/, 'os')).join(', '); // "lunes" ya es plural; "sábado" → "sábados"
     footer.append(el('br'), el('span', { className: 'footer-closed', text: txt.charAt(0).toUpperCase() + txt.slice(1) + ' cerrado' }));
   }
 }
@@ -151,13 +154,17 @@ async function initBooking() {
   }
   // Cards de Servicios y Políticas (las edita Pamela en la app). Los carruseles se
   // preparan DESPUÉS de crear las cards, porque necesitan medirlas.
+  renderContact(state.contact);
+  renderIntro(data.landing && data.landing.intro, depositText());
   renderLanding(data.landing, depositText());
+  initStudioVideo(data.landing && data.landing.videos);
   initCarousels();
   populateServices();
   renderStudioTexts();
   renderCal();
   initManiCarousel();
   loadSavedData();
+  await openSlotFromLink(); // enlace de "se liberó un espacio"
 }
 
 initStickyHeader();

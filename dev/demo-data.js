@@ -30,6 +30,14 @@ const DEMO_DATA = {
     depositAmount: 100
   },
 
+  // Contacto público del estudio. Un cambio aquí se ve en la portada, el pie de página, el PDF y el calendario
+  contact: {
+    phone: '2298602148',                      // el mismo para llamadas y WhatsApp
+    instagram: '@chuckyscharm.nails',
+    tiktok: '@chuckyscharm_nails',
+    address: 'Av. Clavería 180-2nd, Clavería, Azcapotzalco, 02080 Ciudad de México, CDMX'
+  },
+
   // Forma de cada artista (la mandará el servidor):
   //   { id, name, photoUrl?, specialties: [], animation?: { webm, mp4 } }
   // Pamela es la dueña y su card es la definitiva. Las demás artistas se darán de alta desde la app.
@@ -45,7 +53,11 @@ const DEMO_DATA = {
   // Cards de la portada que Pamela edita en la app (Estudio → Página web).
   // El orden de cada lista es el orden en la web; visible:false = guardada pero oculta.
   // En políticas, {anticipo} se cambia por el anticipo actual.
+  // videos: los que Pamela sube en la app. Sin videos, la tarjeta no aparece.
+  // intro: título y texto de la segunda sección (junto al video).
   landing: {
+    intro: { title: '¿Lista para\nlucir increíble?', text: 'Reserva en minutos · Anticipo {anticipo} confirma tu lugar' },
+    videos: null, // { horizontal, vertical }: los sube Pamela desde la app
     services: [
       { id: 'lc-s1', title: 'GEL (SEMI) PERMANENTE', text: 'Diseño/Color en Gel sobre uñita natural. Duración de 2 a 3 semanas.', visible: true },
       { id: 'lc-s2', title: 'RUBBER BALANCE', text: 'Base protectora de alto impacto con acabado gel. Fortalece y protege la uña natural.', visible: true },

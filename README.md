@@ -54,6 +54,31 @@ No hay códigos de prueba: los reales los creará el servidor.
 - **Instagram: opcional.** Si no se reconoce el usuario se avisa, pero se puede continuar sin él. Acepta `usuario`, `@usuario` o el enlace del perfil y siempre se guarda como `@usuario`.
 - Ya no se pide correo: la confirmación va por WhatsApp.
 
+## Enlace a un horario exacto
+
+`js/booking/slot-link.js`. Lo usa el WhatsApp de "se liberó un espacio":
+`/?artista=u1&fecha=2027-01-07&bloque=blk3`. Si sigue libre, abre el paso 3 con todo elegido; si ya se ocupó, abre el
+calendario de esa manicurista con un aviso. El enlace no aparta el horario: lo gana quien primero paga el anticipo.
+
+## Avisos de espacios liberados (paso 3)
+
+La casilla "Avísame si se libera un espacio" nunca viene marcada. Se envía al servidor como `notifyOpenings` al reservar;
+solo a quienes la marcaron se les puede mandar el WhatsApp con el enlace al horario.
+
+## Contacto y textos de la portada
+
+`js/landing/contact.js`. Teléfono, Instagram, TikTok y dirección llegan en `contact`; título y texto de la segunda sección, en
+`landing.intro`. Un solo dato llena la portada, el pie de página, WhatsApp, el PDF y el calendario; el mapa se arma con la
+dirección. Un dato vacío oculta su ícono. El horario del pie de página sale de los días y bloques de Ajustes.
+
+## Video de la portada
+
+`js/landing/studio-video.js`. Lo sube Pamela desde la app y llega en `landing.videos`:
+`{ horizontal?, vertical? }`, cada uno `{ url, posterUrl?, width?, height? }`. Con los dos, el vertical se ve en pantallas
+verticales (celular) y el horizontal en las demás; con uno solo, se ve en todas. La tarjeta toma sola la forma del video y
+sin video no se muestra. En modo local se prueba poniendo la ruta de un MP4 en `landing.videos` de `dev/demo-data.js`.
+Si los videos se guardan en otro dominio, hay que agregarlo a `media-src` (y a `img-src` por la portada) en la CSP.
+
 ## Agregar la cita al calendario (paso 5)
 
 `js/booking/add-to-calendar.js`. En iPhone/Mac abre un archivo `.ics`; en Android y computadora, Google Calendar

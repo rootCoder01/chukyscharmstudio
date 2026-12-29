@@ -79,8 +79,14 @@ function addPDFFooter(doc) {
     doc.setPage(pg);
     doc.setFillColor(200, 17, 26); doc.rect(0, PDF_FOOT_Y, PDF_W, PDF_H - PDF_FOOT_Y, 'F');
     doc.setTextColor(255, 215, 0); doc.setFontSize(7); doc.setFont('helvetica', 'normal');
-    doc.text(pdfText('Av. Clavería 180-2nd, Clavería, Azcapotzalco, CDMX · (+52) 2298602148'), PDF_W / 2, 196, { align: 'center' });
-    doc.text(pdfText('IG @chuckyscharm.nails · TikTok @chuckyscharm_nails · BATTERIES INCLUDED'), PDF_W / 2, 201.5, { align: 'center' });
+    const { address, phoneText, instagramText, tiktokText } = state.contact;
+    const line = parts => pdfText(parts.filter(Boolean).join(' · '));
+    // Una dirección larga se achica hasta caber en una línea
+    const where = line([address, phoneText]);
+    for (let size = 7; size > 4.5 && doc.getTextWidth(where) > PDF_W - 10; size -= 0.5) doc.setFontSize(size - 0.5);
+    doc.text(where, PDF_W / 2, 196, { align: 'center', maxWidth: PDF_W - 10 });
+    doc.setFontSize(7);
+    doc.text(line([instagramText && 'IG ' + instagramText, tiktokText && 'TikTok ' + tiktokText, 'BATTERIES INCLUDED']), PDF_W / 2, 201.5, { align: 'center' });
     doc.setFontSize(6); doc.text('Página ' + pg + ' de ' + total, PDF_W / 2, 206.5, { align: 'center' });
   }
 }

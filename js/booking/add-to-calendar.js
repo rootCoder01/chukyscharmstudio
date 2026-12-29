@@ -18,8 +18,6 @@ import { isoDate } from '../utils/format.js';
 
 const STUDIO = Object.freeze({
   name: "Chucky's Charm Studio",
-  address: 'Av. Clavería 180-2nd, Clavería, Azcapotzalco, 02080 Ciudad de México, CDMX',
-  phone: '+52 229 860 2148',
   timeZone: 'America/Mexico_City',
   utcOffset: '-06:00' // CDMX ya no cambia de horario en verano (desde 2022)
 });
@@ -36,12 +34,12 @@ export function bookingEvent(b) {
     title: `Cita de uñas · ${STUDIO.name}`,
     start: at(b.slot.start),
     end: at(b.slot.end),
-    location: STUDIO.address,
+    location: state.contact.address,
     details: [
       `Servicio: ${b.servicioLabel}`,
       `Artista: ${b.manicurista.name}`,
       `Folio: ${b.folio}`,
-      `WhatsApp del estudio: ${STUDIO.phone}`
+      `WhatsApp del estudio: ${state.contact.phoneText}`
     ].join('\n')
   };
 }

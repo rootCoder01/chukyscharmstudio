@@ -64,7 +64,8 @@ export async function processPayment() {
       serviceId: b.servicio,
       client: { firstName: b.nombre, lastName: b.apellido, phone: b.tel, instagram: b.instagram || null },
       notes: b.notas || '',
-      waiverCode: b.waiverCode || null
+      waiverCode: b.waiverCode || null,
+      notifyOpenings: !!b.avisos
     });
     b.folio = result.folio;
     b.calendarUrl = result.calendarUrl || null; // solo en modo nube (ver add-to-calendar.js)
