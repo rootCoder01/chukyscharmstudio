@@ -24,6 +24,12 @@ const maniWasDrag = () => Date.now() - maniLastDragAt < 350;
 
 /** Construye el carrusel: copia las artistas × 3 y se coloca en la copia central */
 export function initManiCarousel() {
+  // Sin artistas activas no hay nada que elegir: se muestra un aviso con WhatsApp
+  const empty = state.artists.length === 0;
+  $('maniEmpty').hidden = !empty;
+  document.querySelector('.mani-carousel-wrap').hidden = empty;
+  document.querySelector('[data-action="to-date"]').hidden = empty;
+  if (empty) return;
   const track = clear($('maniTrack'));
   maniOffset = 0;
   for (let copy = 0; copy < MANI_CLONE_COUNT; copy++) {
@@ -82,7 +88,15 @@ function buildManiCard(mani) {
   // JSON.stringify pone la URL entre comillas y escapa caracteres raros dentro del url().
   // Con foto, el fondo de la card es blanco (se ve a través de las partes transparentes).
   if (img) photo.style.backgroundImage = `url(${JSON.stringify(img)})`;
-  const front = el('div', { className: 'mani-flip-front' }, [photo]);
+  // Artista sin foto (o si la foto no carga): se ve su nombre, nunca una card en blanco
+  const name = el('p', { className: 'mani-flip-name', text: mani.name });
+  if (img) {
+    name.hidden = true;
+    const probe = new Image();
+    probe.onerror = () => { photo.style.backgroundImage = ''; name.hidden = false; }; // vuelve al fondo rojo
+    probe.src = img;
+  }
+  const front = el('div', { className: 'mani-flip-front' }, [photo, name]);
   const anim = buildCardAnimation(front, mani.animation);
 
   const selBtn = el('button', { className: 'mani-select-btn', text: 'Seleccionar', attrs: { type: 'button' } });

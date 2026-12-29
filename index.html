@@ -194,6 +194,12 @@
       <p class="sec-label">Paso 1 de 4</p>
       <p class="sec-title">Elige tu Manicurista</p>
     </div>
+    <!-- Aviso si el estudio aún no tiene artistas activas (lo muestra artists-carousel.js) -->
+    <div class="mani-empty" id="maniEmpty" hidden>
+      <p class="mani-empty-title">Muy pronto podrás reservar aquí</p>
+      <p>Estamos preparando la agenda. Mientras tanto, escríbenos y te atendemos.</p>
+      <a class="cta-btn" href="https://wa.me/522298602148" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+    </div>
     <div class="mani-carousel-wrap">
       <button class="mani-nav" type="button" data-action="mani-nav" data-arg="-1" aria-label="Manicurista anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
       <div class="mani-track-outer" id="maniTrackOuter">
@@ -263,12 +269,12 @@
       <div class="form-grid">
         <div>
           <label class="field-label">Nombre *</label>
-          <input class="field-input" type="text" id="fNombre" placeholder="Ej: Pamela"/>
+          <input class="field-input" type="text" id="fNombre" placeholder="Tu nombre"/>
           <p class="field-error" id="errNombre">Ingresa tu nombre</p>
         </div>
         <div>
           <label class="field-label">Apellido *</label>
-          <input class="field-input" type="text" id="fApellido" placeholder="Ej: Leon"/>
+          <input class="field-input" type="text" id="fApellido" placeholder="Tu apellido"/>
           <p class="field-error" id="errApellido">Ingresa tu apellido</p>
         </div>
         <div>
@@ -366,7 +372,7 @@
         </div>
         <div>
           <label class="field-label">Nombre en tarjeta *</label>
-          <input class="field-input" type="text" id="cardName" placeholder="PAMELA LEON" autocomplete="off"/>
+          <input class="field-input" type="text" id="cardName" placeholder="COMO APARECE EN LA TARJETA" autocomplete="off"/>
           <p class="field-error" id="errCardName">Ingresa el Nombre del Titular</p>
         </div>
         <div class="card-exp-cvv">

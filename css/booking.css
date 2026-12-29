@@ -308,3 +308,11 @@
 .mani-flip-front.mode-video .mani-flip-photo,.mani-flip-front.mode-stack .mani-flip-photo{background-image:none!important}
 /* Cards con foto o animación: fondo blanco detrás de las partes transparentes */
 .mani-flip-photo[style*="url("]{background-color:var(--white)}
+
+/* Card sin foto: nombre de la artista al centro */
+.mani-flip-name{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;font-family:'Lilita One',cursive;font-size:26px;line-height:1.1;color:var(--gold);text-align:center;overflow-wrap:anywhere}
+/* Estudio sin artistas activas todavía */
+.mani-empty{background:var(--white);border:2px solid var(--accent);border-radius:16px;padding:24px 20px;text-align:center;font-size:15px;line-height:1.5;max-width:520px;margin:0 auto}
+.mani-empty-title{font-family:'Fredoka One',cursive;font-size:20px;color:var(--accent);margin-bottom:6px}
+.mani-empty .cta-btn{margin-top:16px;text-decoration:none}
+.mani-carousel-wrap[hidden],.mani-empty[hidden],.mani-flip-name[hidden],.cta-btn[hidden]{display:none}

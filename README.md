@@ -26,7 +26,7 @@ sobre `index.html`. Hace falta un servidor local:
 | `js/landing/` | Efectos de la portada |
 | `js/utils/` | `dom.js` (escribir en pantalla de forma segura), formatos y validaciones |
 | `assets/` | Imágenes, video, tipografías y jsPDF descargados |
-| `dev/` | Datos de prueba. **No se publica** cuando la web use el servidor |
+| `dev/` | Configuración inicial (solo la card de Pamela; sin citas ni códigos). **No se publica** cuando la web use el servidor |
 | `staticwebapp.config.json` | Encabezados de seguridad para Azure Static Web Apps |
 
 ## Reglas
@@ -45,9 +45,7 @@ Los genera Pamela en la app (Estudio → Cortesías). Todos son únicos y de **u
 | Ligado a una clienta | `CHK-XXXX` | Solo si en el paso 3 escribe el **mismo celular** |
 | Independiente | `CHK-XXXX-XXXX` | Para cualquier persona; no revisa ningún dato (ej. sorteos) |
 
-Códigos de prueba en `dev/demo-data.js`: `CHK-AAAA` (Alejandro), `CHK-7Q4M` (Mariana López,
-55 8765 4321) y `CHK-H3RT-9KWP` (independiente). Para volver a
-usarlos borra `ccs_demo_used_waivers` en el localStorage del navegador.
+No hay códigos de prueba: los reales los creará el servidor.
 
 ## Datos de la clienta (paso 3)
 
@@ -70,6 +68,6 @@ Si el servidor devuelve `calendarUrl` al reservar, en iPhone se usa ese enlace.
   (WebM con transparencia para Chrome/Android; MP4 color + máscara para iPhone/Safari, igual que Chucky_Runner).
 - `assets/video/Pamela_Leon.webm` y `Pamela_Leon.mp4` → frente animado de la card de Pamela (mismo método);
   `assets/img/Pamela_Leon_card.png` es su imagen fija con fondo transparente. Se configura en `animation` de cada
-  artista en `dev/demo-data.js` (en la nube vendrá del servidor). La lógica común está en `js/utils/alpha-video.js`.
+  artista (vendrá del servidor). La lógica común está en `js/utils/alpha-video.js`.
 
 Si todavía no están, la página usa ✓ y el círculo verde para que nunca se vea una imagen rota.

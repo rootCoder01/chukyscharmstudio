@@ -1,14 +1,14 @@
 /**
- * dev/demo-data.js — DATOS DE PRUEBA (solo modo demo).
+ * dev/demo-data.js — CONFIGURACIÓN INICIAL del estudio mientras no exista el servidor.
  *
- * Tienen la MISMA forma que usa la app del personal y que devolverá el servidor:
- *   settings  → Estudio → Ajustes (bloques, días, servicios, anticipo)
- *   artists   → Equipo (artistas activas, foto y especialidades)
- *   demoBusy  → bloques ocupados = las mismas citas de prueba de la app (sin datos de clientas)
- *   demoWaivers → códigos sin cobro de prueba (ligados al celular, o independientes)
+ *   settings → bloques, días, servicios y anticipo reales (Estudio → Ajustes en la app)
+ *   landing  → textos de Servicios y Políticas (Estudio → Página web en la app)
+ *   artists  → solo Pamela, la dueña, con su card animada
+ *   demoBusy, demoWaivers → VACÍOS: el estudio arranca sin citas ni códigos.
  *
- * ⚠ Esta carpeta NO se publica cuando la web use el servidor: los códigos de prueba
- *   quedarían a la vista de cualquiera. En producción los códigos solo los conoce el servidor.
+ * Las demás artistas se darán de alta desde la app (Estudio → Equipo) y las citas llegarán de las
+ * reservas reales. Aquí NO van datos privados (teléfonos, correos, clientas): este archivo lo puede leer cualquiera.
+ * Esta carpeta se borra cuando la web use el servidor (js/config.js → apiUrl).
  */
 const DEMO_DATA = {
   // Igual que Estudio → Ajustes en la app
@@ -30,39 +30,17 @@ const DEMO_DATA = {
     depositAmount: 100
   },
 
-  // Artistas activas (Equipo en la app). photoUrl: archivo de la foto en la carpeta de la web.
+  // Forma de cada artista (la mandará el servidor):
+  //   { id, name, photoUrl?, specialties: [], animation?: { webm, mp4 } }
+  // Pamela es la dueña y su card es la definitiva. Las demás artistas se darán de alta desde la app.
   artists: [
-    // animation (opcional): video del frente de la card con fondo transparente.
-    //   webm → Android/Chrome · mp4 (color arriba + máscara abajo) → iPhone/Safari. photoUrl es la imagen fija.
-    { id: 'u1', name: 'Pamela León',   photoUrl: 'assets/img/Pamela_Leon_card.png', specialties: ['Gel semipermanente', 'Nail art', 'Diseño 3D'],
-      animation: { webm: 'assets/video/Pamela_Leon.webm', mp4: 'assets/video/Pamela_Leon.mp4' } },
-    { id: 'u2', name: 'Fátima García', photoUrl: 'assets/img/Fatima_Garcia.png', specialties: ['Acrílico', 'Rubber balance', 'French'] }
+    { id: 'u1', name: 'Pamela León', photoUrl: 'assets/img/Pamela_Leon_card.png', specialties: ['Gel semipermanente', 'Nail art', 'Diseño 3D'],
+      animation: { webm: 'assets/video/Pamela_Leon.webm', mp4: 'assets/video/Pamela_Leon.mp4' } }
   ],
 
-  // Bloques ocupados de prueba: son LAS MISMAS citas de prueba que ve la app.
-  // dayOffset = días a partir de hoy (si cae en día cerrado, pasa al siguiente día abierto);
-  // block = posición del bloque en el día (0 = primero). Sin datos de las clientas.
-  demoBusy: [
-    { artistId: 'u1', dayOffset: 0, block: 0 }, { artistId: 'u1', dayOffset: 0, block: 1 },
-    { artistId: 'u1', dayOffset: 0, block: 2 }, { artistId: 'u1', dayOffset: 1, block: 1 },
-    { artistId: 'u1', dayOffset: 2, block: 0 }, { artistId: 'u1', dayOffset: 2, block: 2 },
-    { artistId: 'u1', dayOffset: 4, block: 0 }, { artistId: 'u1', dayOffset: 7, block: 1 },
-    { artistId: 'u1', dayOffset: 9, block: 2 },
-    { artistId: 'u2', dayOffset: 0, block: 0 }, { artistId: 'u2', dayOffset: 0, block: 2 },
-    { artistId: 'u2', dayOffset: 1, block: 0 }, { artistId: 'u2', dayOffset: 1, block: 2 },
-    { artistId: 'u2', dayOffset: 3, block: 1 }, { artistId: 'u2', dayOffset: 5, block: 0 },
-    { artistId: 'u2', dayOffset: 8, block: 2 }
-  ],
-
-  // Códigos sin cobro de PRUEBA (en la nube se validan en el servidor, nunca en la página).
-  // Todos son de un solo uso.
-  //   binding 'client' → solo para esa clienta: debe coincidir el celular.
-  //   binding 'open'   → independiente: funciona sin revisar ningún dato.
-  demoWaivers: [
-    { code: 'CHK-AAAA', binding: 'client', clientName: 'Alejandro Osorio', phone: '55 6226 4236' },
-    { code: 'CHK-7Q4M', binding: 'client', clientName: 'Mariana López',    phone: '55 8765 4321' },
-    { code: 'CHK-H3RT-9KWP', binding: 'open', label: 'Sorteo de Instagram' }
-  ],
+  // Bloques ocupados y códigos sin cobro: vacíos
+  demoBusy: [],
+  demoWaivers: [],
 
   // Cards de la portada que Pamela edita en la app (Estudio → Página web).
   // El orden de cada lista es el orden en la web; visible:false = guardada pero oculta.
