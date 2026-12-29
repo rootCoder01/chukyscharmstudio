@@ -52,7 +52,8 @@ usarlos borra `ccs_demo_used_waivers` en el localStorage del navegador.
 ## Datos de la clienta (paso 3)
 
 - **Celular: obligatorio** (10 dígitos en México). Sin él no se avanza al pago. El servidor debe repetir la validación.
-- **Instagram: opcional.** Acepta `usuario`, `@usuario` o el enlace del perfil y siempre se guarda como `@usuario`.
+- Obligatorios: horario, nombre, apellido, celular y tipo de servicio. Notas e imágenes nunca detienen el avance.
+- **Instagram: opcional.** Si no se reconoce el usuario se avisa, pero se puede continuar sin él. Acepta `usuario`, `@usuario` o el enlace del perfil y siempre se guarda como `@usuario`.
 - Ya no se pide correo: la confirmación va por WhatsApp.
 
 ## Agregar la cita al calendario (paso 5)

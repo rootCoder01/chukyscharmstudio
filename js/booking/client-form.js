@@ -21,12 +21,11 @@ export function populateServices() {
   });
 }
 
-/** Con "Otro" las notas pasan a ser obligatorias */
+/** Con "Otro" se invita a describir el servicio en las notas (no es obligatorio) */
 export function syncNotasField() {
   const otro = $('fServicio').value === 'otro';
-  $('lblNotas').textContent = otro ? 'Describe el servicio que deseas *' : 'Notas para la manicurista (Opcional)';
+  $('lblNotas').textContent = otro ? 'Describe el servicio que deseas (Recomendado)' : 'Notas para la manicurista (Opcional)';
   $('fNotas').placeholder = otro ? 'Ej: Pedicure, reparación de una uña, diseño especial...' : 'Describe el diseño que deseas, longitud, acabado...';
-  if (!otro) setFieldErr('fNotas', 'errNotas', false);
 }
 
 /**
@@ -63,33 +62,46 @@ export function forgetSavedData() {
   $('savedDataNote').classList.remove('show');
 }
 
-/** Paso 3 → 4: valida horario y formulario */
+/** Instagram es opcional: si no se reconoce solo se avisa, NUNCA impide continuar */
+export function checkInstagram() {
+  setFieldErr('fInstagram', 'errInstagram', normalizeInstagram($('fInstagram').value) === null);
+}
+
+/** Lleva la pantalla al primer dato que falta, para que se vea qué corregir */
+function goToProblem(id) {
+  const n = $(id);
+  n.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (n.matches('input,select')) n.focus({ preventScroll: true });
+}
+
+/**
+ * Paso 3 → 4. Solo son obligatorios: horario, nombre, apellido, celular y tipo de servicio.
+ * Instagram, notas e imágenes son opcionales y no detienen el avance.
+ */
 export function submitClientForm() {
   const nombre = $('fNombre').value.trim();
   const apellido = $('fApellido').value.trim();
   const prefix = $('fPrefix').value;
   const telError = phoneError($('fTel').value, prefix);
   const tel = phoneDigits($('fTel').value, prefix);
-  const instagram = normalizeInstagram($('fInstagram').value); // '' = no lo dio; null = mal escrito
+  const instagram = normalizeInstagram($('fInstagram').value) || ''; // si no se reconoce, se continúa sin él
   const servicio = $('fServicio').value;
   const gErr = $('formGlobalErr');
-  const fail = msg => { gErr.textContent = msg; gErr.classList.add('show'); };
+  const fail = (msg, id) => { gErr.textContent = msg; gErr.classList.add('show'); goToProblem(id); };
 
-  if (!state.selSlot) return fail('Por favor selecciona un horario antes de continuar.');
+  if (!state.selSlot) return fail('Te falta elegir un horario (arriba, en esta misma página).', 'slotsGrid');
   let ok = true;
   setFieldErr('fNombre', 'errNombre', !nombre); if (!nombre) ok = false;
   setFieldErr('fApellido', 'errApellido', !apellido); if (!apellido) ok = false;
   // Celular: SIEMPRE obligatorio. Es el único medio para confirmar la cita.
   if (telError) $('errTel').textContent = telError;
   setFieldErr('fTel', 'errTel', !!telError); if (telError) ok = false;
-  // Instagram: opcional; solo se revisa si escribió algo.
-  setFieldErr('fInstagram', 'errInstagram', instagram === null); if (instagram === null) ok = false;
   setFieldErr('fServicio', 'errServicio', !servicio); if (!servicio) ok = false;
-  // Con "Otro" las notas son obligatorias: la artista necesita saber qué servicio es
-  const notasFalta = servicio === 'otro' && !$('fNotas').value.trim();
-  setFieldErr('fNotas', 'errNotas', notasFalta); if (notasFalta) ok = false;
-  if (!ok) return fail('Por favor corrige los campos marcados.');
-  if (!state.selDate || !state.selSlot) return fail('La fecha y horario ya no están disponibles. Regresa al paso 1.');
+  if (!ok) {
+    const missing = [[!nombre, 'fNombre'], [!apellido, 'fApellido'], [telError, 'fTel'], [!servicio, 'fServicio']].find(([bad]) => bad);
+    return fail('Por favor corrige los campos marcados.', missing[1]);
+  }
+  if (!state.selDate || !state.selSlot) return fail('La fecha y horario ya no están disponibles. Regresa al paso 1.', 'slotsGrid');
   gErr.classList.remove('show');
 
   persistClientData(nombre, apellido, prefix, tel, instagram);

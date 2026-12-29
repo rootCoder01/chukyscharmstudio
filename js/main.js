@@ -12,7 +12,7 @@ import { goStep, goStepSafe } from './booking/steps.js';
 import { initManiCarousel, maniCarouselNav, highlightManiCards } from './booking/artists-carousel.js';
 import { openCalendar, renderCal, goToday, prevMonth, nextMonth } from './booking/calendar.js';
 import { openSlots } from './booking/slots.js';
-import { populateServices, syncNotasField, loadSavedData, forgetSavedData, submitClientForm, resetClientForm } from './booking/client-form.js';
+import { populateServices, syncNotasField, loadSavedData, forgetSavedData, submitClientForm, resetClientForm, checkInstagram } from './booking/client-form.js';
 import { handleFiles, replaceFile, resetUploads } from './booking/uploads.js';
 import { applyWaiver, removeWaiver, resetWaiver } from './booking/waiver.js';
 import { initCardInputs, processPayment, resendWhatsapp, clearCardFields } from './booking/payment.js';
@@ -75,6 +75,7 @@ function initActions() {
   $('fileInput').addEventListener('change', e => handleFiles(e.target.files));
   $('fileReplace').addEventListener('change', e => replaceFile(e.target.files));
   $('fServicio').addEventListener('change', syncNotasField);
+  $('fInstagram').addEventListener('change', checkInstagram);
   $('fWaiver').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyWaiver(); } });
   initCardInputs();
   initCalendarButtons();
