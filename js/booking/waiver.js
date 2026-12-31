@@ -26,6 +26,7 @@ export const WAIVER_ERRORS = Object.freeze({
   not_found: 'Ese código no existe. Revisa que esté bien escrito.',
   used: 'Este código ya se usó. Cada código sirve para una sola cita.',
   other_client: 'Este código es personal y no coincide con tus datos. Usa el mismo celular que diste al estudio (en el paso 3).',
+  attempts: 'Hiciste varios intentos seguidos. Espera 15 minutos e intenta de nuevo.',
   network: 'No pudimos revisar el código. Revisa tu conexión e intenta de nuevo.'
 });
 
@@ -55,7 +56,7 @@ export async function applyWaiver() {
     state.booking.waiverCode = code;
     renderWaiverState();
   } catch (e) {
-    fail(WAIVER_ERRORS.network);
+    fail(e && e.message === 'TOO_MANY_ATTEMPTS' ? WAIVER_ERRORS.attempts : WAIVER_ERRORS.network);
   } finally {
     btn.disabled = false;
     btn.textContent = 'Aplicar';
@@ -68,14 +69,14 @@ export function removeWaiver() {
   renderWaiverState();
 }
 
-/** Ajusta el paso 4 según haya o no código: monto, campos de tarjeta y textos */
+/** Ajusta el paso 4 según haya o no código: monto y textos */
 export function renderWaiverState() {
   const hasCode = !!state.booking.waiverCode;
   const deposit = fmtMoney(state.settings.depositAmount);
   $('payOld').hidden = !hasCode;
   $('payOld').textContent = hasCode ? deposit : '';
   $('payNow').textContent = hasCode ? '$0' : deposit;
-  $('cardFields').hidden = hasCode;
+  $('payInfo').hidden = hasCode;
   $('waiverInputRow').hidden = hasCode;
   $('waiverHint').hidden = hasCode;
   $('waiverOk').classList.toggle('show', hasCode);

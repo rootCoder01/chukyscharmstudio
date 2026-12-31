@@ -15,6 +15,9 @@ export function goStep(n, scrollTargetId = 'agenda') {
   // Cita confirmada y validada: ya no se puede regresar a los pasos 1-4.
   // Solo "Reservar otra cita" (resetAll) apaga paymentDone y empieza de cero.
   if (state.paymentDone && n !== 5) return;
+  // Con un pago abierto, primero se resuelve ese pago (o se cancela con "Elegir otro horario")
+  if (state.paying && n < 4) return;
+  if (n < 4) { $('payWaiting').hidden = true; $('payForm').hidden = false; }
   for (let i = 1; i <= 5; i++) {
     $('panel' + i).classList.toggle('active', i === n);
     const si = $('stepItem' + i);
@@ -32,7 +35,7 @@ export function goStep(n, scrollTargetId = 'agenda') {
 
 /** Navega desde la barra de pasos solo si ya hay datos para ese paso */
 export function goStepSafe(n) {
-  if (state.paymentDone) return;
+  if (state.paymentDone || state.paying) return;
   if (n === 1) return goStep(1);
   if (n === 2 && state.selMani) return goStep(2);
   if (n === 3 && state.selDate && state.selMani) return goStep(3);

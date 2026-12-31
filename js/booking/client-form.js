@@ -124,6 +124,20 @@ export function submitClientForm() {
   goStep(4);
 }
 
+/** Vuelve a llenar el paso 3 con lo que ya había escrito (al regresar de pagar) */
+export function fillClientForm(d) {
+  const [prefix, ...tel] = d.tel.split(' ');
+  $('fNombre').value = d.nombre;
+  $('fApellido').value = d.apellido;
+  $('fPrefix').value = prefix;
+  $('fTel').value = tel.join(' ');
+  $('fInstagram').value = d.instagram;
+  $('fNotas').value = d.notas;
+  $('fAvisos').checked = !!d.avisos;
+  $('fServicio').value = d.servicio;
+  syncNotasField();
+}
+
 export function resetClientForm() {
   ['fNombre', 'fApellido', 'fTel', 'fInstagram', 'fNotas'].forEach(id => { $(id).value = ''; });
   $('fServicio').value = '';

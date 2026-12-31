@@ -15,8 +15,10 @@ import { openSlots } from './booking/slots.js';
 import { openSlotFromLink } from './booking/slot-link.js';
 import { populateServices, syncNotasField, loadSavedData, forgetSavedData, submitClientForm, resetClientForm, checkInstagram } from './booking/client-form.js';
 import { handleFiles, replaceFile, resetUploads } from './booking/uploads.js';
+import { resetReferences } from './booking/references.js';
 import { applyWaiver, removeWaiver, resetWaiver } from './booking/waiver.js';
-import { initCardInputs, processPayment, resendWhatsapp, clearCardFields } from './booking/payment.js';
+import { processPayment, resendWhatsapp } from './booking/payment.js';
+import { resumePayment, initPaymentReturn, cancelPayment, resetPayment } from './booking/payment-return.js';
 import { downloadPDF } from './booking/receipt-pdf.js';
 import { addToCalendar, addToOtherCalendar, initCalendarButtons } from './booking/add-to-calendar.js';
 import { initStickyHeader, initReveal, initHideOnError, initScrollHint } from './landing/effects.js';
@@ -52,6 +54,7 @@ const ACTIONS = {
   'apply-waiver': () => applyWaiver(),
   'remove-waiver': () => removeWaiver(),
   'pay': () => processPayment(),
+  'cancel-payment': () => cancelPayment(),
   'download-pdf': () => downloadPDF(),
   'resend-whatsapp': () => resendWhatsapp(),
   'add-calendar': () => addToCalendar(),
@@ -80,7 +83,7 @@ function initActions() {
   $('fServicio').addEventListener('change', syncNotasField);
   $('fInstagram').addEventListener('change', checkInstagram);
   $('fWaiver').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyWaiver(); } });
-  initCardInputs();
+  initPaymentReturn();
   initCalendarButtons();
 }
 
@@ -113,9 +116,10 @@ function renderStudioTexts() {
 function resetAll() {
   Object.assign(state, { selDate: null, selSlot: null, selMani: null, booking: {}, paymentDone: false });
   resetUploads();
+  resetReferences();
   resetWaiver();
   resetClientForm();
-  clearCardFields();
+  resetPayment();
   $('btnToStep2').hidden = true;
   $('slotSelectedMsg').textContent = '';
   $('maniSelIndicator').textContent = '';
@@ -164,6 +168,7 @@ async function initBooking() {
   renderCal();
   initManiCarousel();
   loadSavedData();
+  if (await resumePayment()) return; // regresa de Mercado Pago
   await openSlotFromLink(); // enlace de "se liberó un espacio"
 }
 

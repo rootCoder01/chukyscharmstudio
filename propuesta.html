@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Elige tu nuevo horario — Chucky's Charm Studio</title>
+<!-- Página personal de una clienta: los buscadores no deben guardarla -->
+<meta name="robots" content="noindex,nofollow"/>
+<!-- Misma política que index.html: si cambias una, cambia la otra -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: http://localhost:8080; media-src 'self' http://localhost:8080; font-src 'self'; connect-src 'self' http://localhost:8080; base-uri 'self'; form-action 'self'; object-src 'none'"/>
+<!-- El enlace lleva un secreto: nunca se comparte con otros sitios -->
+<meta name="referrer" content="no-referrer"/>
+<link rel="icon" href="assets/img/Chucky.png"/>
+<link rel="stylesheet" href="css/base.css"/>
+<link rel="stylesheet" href="css/layout.css"/>
+<link rel="stylesheet" href="css/booking.css"/>
+<link rel="stylesheet" href="css/proposal.css"/>
+<script type="module" src="js/proposal.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="booking-brand">
+      <img src="assets/img/Chucky.png" alt="Chucky" data-hide-on-error/>
+      <div>
+        <span class="brand-good">Chucky's<span class="brand-tm">™</span></span>
+        <span class="brand-good brand-sub">Charm Studio</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- El contenido lo dibuja js/proposal.js según la respuesta del servidor -->
+<main class="main prop-main" id="proposal" aria-live="polite"><p class="prop-lead">Buscando tus horarios…</p></main>
+
+</body>
+</html>

@@ -28,6 +28,7 @@ export const state = {
   uploadedFiles: [],
   replaceIdx: -1,
   paymentDone: false,
+  paying: false,           // hay un pago abierto en Mercado Pago (payment-return.js)
 
   // Vista del calendario
   viewYear: today.getFullYear(),
@@ -38,7 +39,7 @@ export const state = {
 export function applyStudioData(data) {
   state.settings = data.settings;
   state.contact = normalizeContact(data.contact);
-  state.slots = sortedBlocks(data.settings.blocks).map(b => ({ key: b.id, start: b.start, end: b.end, label: `${fmt12(b.start)} – ${fmt12(b.end)}` }));
+  state.slots = sortedBlocks(data.settings.blocks).map(b => ({ key: b.id, start: b.start, end: b.end, label: slotLabel(b) }));
   state.artists = (data.artists || []).map(a => ({
     id: String(a.id), name: a.name, image: a.photoUrl || '', specialties: a.specialties || [], busySlots: {},
     // Animación opcional del frente de la card: { webm, mp4 } (ver utils/alpha-video.js)
@@ -46,6 +47,10 @@ export function applyStudioData(data) {
   }));
   state.serviceLabels = { otro: 'Otro' };
   data.settings.services.forEach(sv => { state.serviceLabels[sv.id] = sv.name; });
+}
+
+export function slotLabel({ start, end }) {
+  return `${fmt12(start)} – ${fmt12(end)}`;
 }
 
 export function depositText() {

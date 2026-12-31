@@ -13,6 +13,10 @@ sobre `index.html`. Hace falta un servidor local:
   Live Server: verás un aviso en la consola y tendrás que recargar con F5 después de guardar.
 - O en una terminal dentro de esta carpeta: `npx serve .`
 
+En tu computadora (`localhost`) la página usa el **backend local**: enciéndelo antes (`http://localhost:8080`). Para verla sin
+backend, agrega `?demo` a la dirección. La página publicada sigue en modo demo hasta que el backend esté en la nube
+(`CLOUD_API` en `js/config.js`).
+
 ## Estructura
 
 | Carpeta | Contenido |
@@ -20,7 +24,8 @@ sobre `index.html`. Hace falta un servidor local:
 | `index.html` | Solo estructura: sin estilos ni código dentro |
 | `css/` | `base` (variables, campos, botones) · `layout` (encabezado, pie) · `landing` (portada) · `booking` (reservas) |
 | `js/main.js` | Arranque: conecta los botones y carga los datos |
-| `js/config.js` | `apiUrl`: vacío = modo demo; con dirección = servidor |
+| `js/config.js` | Dirección del servidor: local en tu computadora, `CLOUD_API` al publicar |
+| `propuesta.html`, `js/proposal.js` | Página donde una clienta elige entre los horarios que le propusieron |
 | `js/api/` | `StudioAPI`, la única puerta a los datos |
 | `js/booking/` | Un archivo por paso del flujo de reserva |
 | `js/landing/` | Efectos de la portada |
@@ -53,6 +58,23 @@ No hay códigos de prueba: los reales los creará el servidor.
 - Obligatorios: horario, nombre, apellido, celular y tipo de servicio. Notas e imágenes nunca detienen el avance.
 - **Instagram: opcional.** Si no se reconoce el usuario se avisa, pero se puede continuar sin él. Acepta `usuario`, `@usuario` o el enlace del perfil y siempre se guarda como `@usuario`.
 - Ya no se pide correo: la confirmación va por WhatsApp.
+
+## Anticipo con Mercado Pago (paso 4)
+
+La página **no pide datos de tarjeta**. `payment.js` pide al servidor apartar el horario 15 minutos y abre la página de Mercado Pago;
+`payment-return.js` atiende el regreso: pregunta al servidor cada 3 segundos hasta que confirme, se rechace o se acabe el tiempo. Lo que
+Mercado Pago agrega a la dirección (`status=approved`…) se ignora, porque cualquiera lo puede escribir. Mientras paga, su reserva se
+recuerda en `sessionStorage` (`pending-payment.js`), solo en esa pestaña. No se acepta OXXO.
+
+## Imágenes de referencia
+
+`js/booking/references.js`. Con pago se envían antes de abrir Mercado Pago (al cambiar de página se perderían); con código sin cobro, después
+de confirmar. Si alguna falla, la cita sigue adelante y se avisa.
+
+## Horarios propuestos
+
+`/propuesta.html#SECRETO`. El personal comparte el enlace desde la cita, en la app. El secreto va después de `#` para que el navegador no lo
+mande al hosting. Vence en 24 horas y muestra si la cita ya se confirmó, se rechazó o se canceló. No funciona en modo demo.
 
 ## Enlace a un horario exacto
 

@@ -117,16 +117,16 @@ export async function downloadPDF() {
 
     // Tabla de datos
     const rows = [
-      ['Clienta', b.nombre + ' ' + b.apellido],
+      ['Clienta', `${b.nombre} ${b.apellido}`.trim()],
       ['Artista', b.manicurista ? b.manicurista.name : '-'],
       ['Servicio', b.servicioLabel || 'N/D'],
       ['Fecha', longDate(b.date)],
       ['Horario', b.slot.label],
-      ['Teléfono', b.tel],
+      ...(b.tel ? [['Teléfono', b.tel]] : []),
       ...(b.instagram ? [['Instagram', b.instagram]] : []),
       ['Anticipo', b.waiverCode ? 'Cubierto con código ' + b.waiverCode : depositText() + ' - PAGADO'],
       ['Notas', b.notas || 'Sin notas adicionales'],
-      ['Imágenes', state.uploadedFiles.length ? state.uploadedFiles.length + ' imagen(es) de referencia en las páginas siguientes' : 'Sin imágenes de referencia']
+      ['Imágenes', state.uploadedFiles.length ? state.uploadedFiles.length + ' imagen(es) de referencia en las páginas siguientes' : b.sentImages ? b.sentImages + ' enviada(s) al estudio' : 'Sin imágenes de referencia']
     ];
     const LH = 4.2, PAD = 3.6, VAL_X = 52, VAL_W = PDF_W - 10 - VAL_X - 4;
     let y = 64;

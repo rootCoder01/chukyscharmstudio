@@ -15,8 +15,13 @@
  *   POST /public/payment-waivers/validate         { code, phone } → { valid, reason?, binding? }
  *        binding 'client' → el servidor exige que el celular coincida (y limita intentos)
  *        binding 'open'   → no revisa datos; solo que exista y no se haya usado
- *   POST /public/bookings                         { …, client: { firstName, lastName, phone, instagram? }, waiverCode? } → { folio, calendarUrl? }
+ *   POST /public/bookings                         { …, client: { firstName, lastName, phone, instagram? }, waiverCode? } → { folio, imageToken, calendarUrl? }, o { imageToken, payment: { token, checkoutUrl, expiresAt } } si falta pagar
  *        phone es OBLIGATORIO (el servidor lo vuelve a validar); instagram es opcional.
+ *        422 { error: 'WAIVER_used' | 'WAIVER_not_found' | 'WAIVER_other_client' } · 409 SLOT_TAKEN · 503 PAYMENTS_UNAVAILABLE
+ *   GET  /public/payments/{token}                → { status, checkoutUrl?, expiresAt?, booking? } · POST …/cancel libera el horario
+ *        status: pending | inReview | confirmed | late | declined | expired | cancelled. booking solo si confirmed.
+ *   POST /public/bookings/{imageToken}/images     (archivo, campo "file") → 204. Una imagen por petición, durante la primera hora.
+ *   GET  /public/proposals/{token} · POST …/choose { start } · POST …/decline   → horarios propuestos a una clienta
  *        calendarUrl = enlace https al .ics de la cita, con un token imposible de adivinar.
  */
 import { CONFIG } from '../config.js';
@@ -39,13 +44,25 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 const digits = v => String(v || '').replace(/\D/g, '').slice(-10);
 
 async function http(path, opts = {}) {
+  // Con archivos, el navegador escribe solo el Content-Type (lleva el separador)
+  const hasFile = opts.body instanceof FormData;
   const res = await fetch(base + path, {
     ...opts,
     credentials: 'omit', // la web pública no usa cookies de sesión
-    headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) }
+    headers: hasFile ? {} : { 'Content-Type': 'application/json' }
   });
-  if (!res.ok) throw new Error('HTTP_' + res.status);
-  return res.json();
+  if (!res.ok) {
+    // El servidor explica el motivo en { error: 'CÓDIGO' }
+    const body = await res.json().catch(() => null);
+    throw new Error(res.status === 429 ? 'TOO_MANY_ATTEMPTS' : (body && body.error) || 'HTTP_' + res.status);
+  }
+  return res.status === 204 ? null : res.json();
+}
+
+/** Sin cuerpo = consultar; con cuerpo = responder */
+async function proposal(token, action = '', body) {
+  if (demo) throw new Error('NOT_FOUND');
+  return http(`/public/proposals/${encodeURIComponent(token)}${action}`, body ? { method: 'POST', body: JSON.stringify(body) } : {});
 }
 
 function demoBusy(D, artistId) {
@@ -117,5 +134,25 @@ export const StudioAPI = Object.freeze({
     // Folio con números aleatorios criptográficos (no adivinables)
     const rnd = crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase().padStart(6, '0').slice(-6);
     return { folio: 'CCS-' + rnd };
+  },
+
+  /** ¿Ya se pagó? Lo responde el servidor después de preguntarle a Mercado Pago */
+  async getPayment(token) { return http(`/public/payments/${encodeURIComponent(token)}`); },
+  async cancelPayment(token) { return http(`/public/payments/${encodeURIComponent(token)}/cancel`, { method: 'POST' }); },
+
+  /**
+   * Horarios propuestos a una clienta (enlace que recibe por WhatsApp; ver js/proposal.js)
+   * → { status: open | chosen | declined | expired | cancelled | …, clientName, service, artistName, appointment: { start, end }, options: [{ start, end }], expiresAt }
+   */
+  async getProposal(token) { return proposal(token); },
+  async chooseProposal(token, start) { return proposal(token, '/choose', { start }); },
+  async declineProposal(token) { return proposal(token, '/decline', {}); },
+
+  /** Envía UNA imagen de referencia de la cita recién creada. En modo demo no hay a dónde enviarla. */
+  async addReferenceImage(imageToken, file) {
+    if (demo) return;
+    const body = new FormData();
+    body.append('file', file);
+    await http(`/public/bookings/${encodeURIComponent(imageToken)}/images`, { method: 'POST', body });
   }
 });

@@ -7,6 +7,9 @@
  * Con uno solo: ese se ve en todos los dispositivos. La tarjeta toma sola la forma del video.
  * Sin video (o si no carga) la tarjeta no se muestra.
  * Nunca empieza solo: la clienta toca reproducir, así no gasta sus datos sin querer.
+ *
+ * Controles: al reproducir se quitan de inmediato. Tocar el video solo los muestra u oculta;
+ * reproducir y pausar se hace ÚNICAMENTE con el botón del centro.
  */
 import { $, safeImageUrl } from '../utils/dom.js';
 
@@ -35,10 +38,14 @@ export function initStudioVideo(videos) {
   const setShape = (w, h) => { if (w > 0 && h > 0) card.style.setProperty('--vpc-ratio', String(w / h)); };
 
   let hideTimer = 0;
+  const hideControls = () => {
+    clearTimeout(hideTimer);
+    if (!video.paused) card.classList.remove('show-ui'); // en pausa siempre se ven
+  };
   const showControls = () => {
     card.classList.add('show-ui');
     clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => { if (!video.paused) card.classList.remove('show-ui'); }, HIDE_CONTROLS_MS);
+    hideTimer = setTimeout(hideControls, HIDE_CONTROLS_MS);
   };
   const paint = () => {
     const total = Number.isFinite(video.duration) ? video.duration : 0;
@@ -51,7 +58,7 @@ export function initStudioVideo(videos) {
   const syncPlay = () => {
     card.classList.toggle('is-playing', !video.paused);
     play.setAttribute('aria-label', video.paused ? 'Reproducir video' : 'Pausar video');
-    showControls();
+    if (video.paused) showControls(); else hideControls();
   };
   const syncMute = () => {
     card.classList.toggle('is-muted', video.muted);
@@ -70,12 +77,13 @@ export function initStudioVideo(videos) {
     else if (card.requestFullscreen) card.requestFullscreen().catch(() => {});
     else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen(); // iPhone
   });
-  // Tocar el video: si los controles están ocultos los muestra; si ya se ven, pausa o reproduce
+  // Tocar el video nunca lo pausa ni lo reproduce: solo muestra u oculta los controles
   video.addEventListener('click', () => {
-    if (!video.paused && !card.classList.contains('show-ui')) showControls();
-    else toggle();
+    if (card.classList.contains('show-ui')) hideControls(); else showControls();
   });
-  ['pointermove', 'focusin', 'keydown'].forEach(ev => card.addEventListener(ev, showControls));
+  // Mientras se usa la barra o el sonido no se esconden; con teclado aparecen al moverse entre los botones
+  [seek, mute].forEach(control => ['pointerdown', 'input', 'click'].forEach(ev => control.addEventListener(ev, showControls)));
+  card.addEventListener('keyup', e => { if (e.key === 'Tab') showControls(); });
 
   video.addEventListener('loadedmetadata', () => { setShape(video.videoWidth, video.videoHeight); paint(); });
   video.addEventListener('timeupdate', paint);

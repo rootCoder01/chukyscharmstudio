@@ -27,12 +27,12 @@ function parseDay(text) {
   return exists && dt >= today && dt <= maxDate && state.settings.workDays.includes(dt.getDay()) ? dt : null;
 }
 
-function showNotice(panelId, text) {
+export function showNotice(panelId, text) {
   $(panelId).querySelector('.panel-head').after(el('div', { className: 'global-err show', text, attrs: { id: 'linkNotice', role: 'status' } }));
 }
 
 /** Se quita en cuanto la clienta elige otra cosa o cambia de paso */
-function clearNoticeOnNextClick() {
+export function clearNoticeOnNextClick() {
   document.addEventListener('click', () => $('linkNotice')?.remove(), { once: true });
 }
 
@@ -45,16 +45,22 @@ export async function openSlotFromLink() {
   PARAMS.forEach(p => url.searchParams.delete(p));
   window.history.replaceState(null, '', url);
 
-  if (!state.artists.length) return; // el paso 1 ya muestra "Muy pronto podrás reservar aquí"
+  await openSlotAt(artistId, day, blockId);
+}
+
+/** Abre el paso 3 con ese horario elegido → true si sigue libre. Si no, deja abierto el paso donde puede elegir otro. */
+export async function openSlotAt(artistId, day, blockId) {
+  if (!state.artists.length) return false; // el paso 1 ya muestra "Muy pronto podrás reservar aquí"
   if (!state.artists.some(a => a.id === artistId)) {
     showNotice('panel1', 'Ese horario ya no está disponible. Elige a tu manicurista para ver otros espacios.');
     goStep(1);
-    return clearNoticeOnNextClick();
+    clearNoticeOnNextClick();
+    return false;
   }
 
   selectMani(artistId);
   await openCalendar(); // pide la disponibilidad actual y pasa al paso 2
-  if (!$('panel2').classList.contains('active')) return goStep(1); // sin conexión: el paso 1 ya muestra el error
+  if (!$('panel2').classList.contains('active')) { goStep(1); return false; } // sin conexión: el paso 1 ya muestra el error
 
   const date = parseDay(day);
   const slot = state.slots.find(s => s.key === blockId);
@@ -67,9 +73,10 @@ export async function openSlotFromLink() {
     $('btnToStep2').hidden = false;
     openSlots(); // paso 3, con el horario ya marcado
     $('slotSelectedMsg').textContent = 'Horario seleccionado';
-    return;
+    return true;
   }
   renderCal();
   showNotice('panel2', `Ese horario ya no está disponible. Estos son los días con espacio con ${state.selMani.name}.`);
   clearNoticeOnNextClick();
+  return false;
 }

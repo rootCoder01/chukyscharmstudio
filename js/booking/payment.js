@@ -1,62 +1,37 @@
 /**
  * payment.js — Paso 4 (anticipo) y paso 5 (confirmación).
  *
- * ⚠ El formulario de tarjeta es una SIMULACIÓN para la demo. En producción se reemplaza
- * por los campos de la pasarela (Stripe, Mercado Pago o Conekta): los datos de la tarjeta
- * van directo a ellos y nunca pasan por esta página ni por el servidor del estudio.
+ * Esta página NO pide datos de tarjeta: la clienta paga en la página de Mercado Pago y regresa.
+ *   1. Al tocar "Pagar", el servidor aparta el horario 15 minutos y responde la dirección de pago.
+ *   2. Se envían las imágenes de referencia (al cambiar de página se perderían) y se abre Mercado Pago.
+ *   3. Al regresar, payment-return.js pregunta al servidor si de verdad se pagó.
+ * Con un código sin cobro la cita queda confirmada en el paso 1.
  */
 import { state, depositText } from './state.js';
 import { goStep } from './steps.js';
 import { WAIVER_ERRORS, renderWaiverState } from './waiver.js';
+import { sendReferences, sendBeforePaying } from './references.js';
+import { savePending } from './pending-payment.js';
 import { StudioAPI } from '../api/studio-api.js';
+import { CONFIG } from '../config.js';
 import { $, clear, infoRow } from '../utils/dom.js';
 import { isoDate, longDate } from '../utils/format.js';
-import { setFieldErr } from '../utils/validation.js';
 
-/** Formato mientras se escribe: '1234 5678 9012 3456' y 'MM/AA' */
-export function initCardInputs() {
-  $('cardNum').addEventListener('input', e => {
-    const v = e.target.value.replace(/\D/g, '').slice(0, 16);
-    e.target.value = (v.match(/.{1,4}/g) || []).join(' ');
-  });
-  $('cardExp').addEventListener('input', e => {
-    let v = e.target.value.replace(/\D/g, '').slice(0, 4);
-    if (v.length >= 3) v = v.slice(0, 2) + '/' + v.slice(2);
-    e.target.value = v;
-  });
-  $('cardCvv').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
-}
-
-function validCardForm() {
-  const num = $('cardNum').value.replace(/\s/g, '');
-  const name = $('cardName').value.trim();
-  const exp = $('cardExp').value.trim();
-  const cvv = $('cardCvv').value.trim();
-  let ok = true;
-  setFieldErr('cardNum', 'errCardNum', num.length < 16); if (num.length < 16) ok = false;
-  setFieldErr('cardName', 'errCardName', !name); if (!name) ok = false;
-  const expOk = /^\d{2}\/\d{2}$/.test(exp);
-  setFieldErr('cardExp', 'errCardExp', !expOk); if (!expOk) ok = false;
-  setFieldErr('cardCvv', 'errCardCvv', cvv.length < 3); if (cvv.length < 3) ok = false;
-  return ok;
+export function showPayError(msg) {
+  $('payGlobalErr').textContent = msg;
+  $('payGlobalErr').classList.toggle('show', !!msg);
 }
 
 export async function processPayment() {
-  const gErr = $('payGlobalErr');
-  const fail = msg => { gErr.textContent = msg; gErr.classList.add('show'); };
   const b = state.booking;
-  const hasCode = !!b.waiverCode;
-  if (!hasCode && !validCardForm()) return fail('Por favor corrige los campos de pago marcados.');
-  if (!b.nombre || !b.tel || !state.selDate || !state.selSlot) return fail('Datos de cita incompletos. Regresa al paso 1.');
-  gErr.classList.remove('show');
+  if (!b.nombre || !b.tel || !state.selDate || !state.selSlot) return showPayError('Datos de cita incompletos. Regresa al paso 1.');
+  showPayError('');
 
   const btn = $('payBtn');
-  btn.textContent = hasCode ? 'Confirmando cita...' : 'Procesando pago...';
+  btn.textContent = b.waiverCode ? 'Confirmando cita...' : 'Apartando tu horario...';
   btn.disabled = true;
+  let leaving = false;
   try {
-    // Simulación del cobro (aquí entrará la pasarela de pago)
-    if (!hasCode) await new Promise(r => setTimeout(r, 2200));
-    // Al servidor solo van datos de la cita; NUNCA datos de tarjeta
     const result = await StudioAPI.createBooking({
       artistId: b.manicurista.id,
       date: isoDate(b.date),
@@ -67,53 +42,68 @@ export async function processPayment() {
       waiverCode: b.waiverCode || null,
       notifyOpenings: !!b.avisos
     });
+    if (result.payment) {
+      savePending(result.payment.token, b); // por si cierra o recarga mientras se envían las imágenes
+      const images = await sendBeforePaying(result.imageToken, state.uploadedFiles, text => { btn.textContent = text; });
+      savePending(result.payment.token, b, images);
+      btn.textContent = 'Abriendo Mercado Pago...';
+      leaving = true;
+      window.location.assign(result.payment.checkoutUrl);
+      return;
+    }
     b.folio = result.folio;
     b.calendarUrl = result.calendarUrl || null; // solo en modo nube (ver add-to-calendar.js)
-    state.paymentDone = true;
-    clearCardFields(); // los datos de tarjeta no se quedan en la página
     confirmBooking();
+    void sendReferences(result.imageToken, state.uploadedFiles); // la cita ya quedó; las imágenes van aparte
   } catch (e) {
-    const m = String((e && e.message) || '');
-    if (m.startsWith('WAIVER_')) {
-      b.waiverCode = null;
-      fail(WAIVER_ERRORS[m.slice(7)] || WAIVER_ERRORS.not_found);
-    } else if (m === 'SLOT_TAKEN' || m === 'HTTP_409') {
-      fail('Alguien acaba de reservar ese horario. Regresa al paso 3 y elige otro.');
-    } else {
-      fail('No se pudo confirmar la cita. Intenta de nuevo.');
-    }
+    showPayError(bookingError(String((e && e.message) || '')));
   } finally {
-    btn.disabled = false;
-    renderWaiverState();
+    if (!leaving) {
+      btn.disabled = false;
+      renderWaiverState();
+    }
   }
 }
 
-/** Texto del anticipo para la confirmación y el PDF */
+function bookingError(code) {
+  if (code === 'TOO_MANY_ATTEMPTS') return 'Hiciste varios intentos seguidos. Espera 15 minutos e intenta de nuevo.';
+  if (code === 'PAYMENTS_UNAVAILABLE') return 'En este momento no podemos recibir pagos en línea y tu horario no quedó apartado. Intenta en unos minutos o escríbenos por WhatsApp.';
+  if (code.startsWith('WAIVER_')) {
+    state.booking.waiverCode = null;
+    return WAIVER_ERRORS[code.slice(7)] || WAIVER_ERRORS.not_found;
+  }
+  if (code === 'SLOT_TAKEN' || code === 'HTTP_409') return 'Ese horario se acaba de ocupar. Regresa al paso 3 y elige otro.';
+  return 'No se pudo confirmar la cita. Intenta de nuevo.';
+}
+
+/** Texto del anticipo para la confirmación */
 export function depositStatus() {
   return state.booking.waiverCode ? `Cubierto con código ${state.booking.waiverCode}` : `${depositText()} ✓ Pagado`;
 }
 
-function confirmBooking() {
+/** Paso 5. Solo se llama cuando el servidor ya confirmó la cita. */
+export function confirmBooking() {
   const b = state.booking;
+  state.paymentDone = true;
   const row = (k, v) => infoRow('confirm-row', 'confirm-key', 'confirm-val', k, v);
   const deposit = row('Anticipo', depositStatus());
   deposit.lastChild.classList.add('is-paid');
   clear($('confirmCard')).append(
     row('Folio', b.folio),
-    row('Clienta', `${b.nombre} ${b.apellido}`),
+    row('Clienta', `${b.nombre} ${b.apellido}`.trim()),
     row('Artista', b.manicurista ? b.manicurista.name : '—'),
     row('Servicio', b.servicioLabel || 'N/D'),
     row('Fecha', longDate(b.date)),
     row('Horario', b.slot.label),
-    row('Teléfono', b.tel),
+    ...(b.tel ? [row('Teléfono', b.tel)] : []),
     ...(b.instagram ? [row('Instagram', b.instagram)] : []),
     deposit
   );
+  $('successSub').textContent = StudioAPI.isDemo || CONFIG.sendsWhatsapp
+    ? 'Hemos enviado la confirmación a tu WhatsApp. ¡Te esperamos con muchas ganas!'
+    : 'Descarga tu comprobante o guárdala en tu calendario. ¡Te esperamos con muchas ganas!';
+  $('resendBtn').hidden = !StudioAPI.isDemo && !CONFIG.sendsWhatsapp;
   goStep(5);
-}
-
-export function clearCardFields() {
-  ['cardNum', 'cardName', 'cardExp', 'cardCvv'].forEach(id => { $(id).value = ''; });
 }
 
 export function showActionMsg(msg) {

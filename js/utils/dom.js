@@ -7,6 +7,8 @@
  * se ve tal cual y no se ejecuta. Así se evita la inyección de código (XSS).
  */
 
+import { CONFIG } from '../config.js';
+
 /** Atajo para document.getElementById */
 export const $ = id => document.getElementById(id);
 
@@ -49,6 +51,8 @@ export function safeImageUrl(url) {
   const u = String(url || '').trim();
   if (!u) return '';
   if (/^https:\/\//i.test(u)) return u;
+  // El backend en tu computadora no usa https: solo se aceptan sus propios archivos
+  if (CONFIG.apiUrl && u.startsWith(CONFIG.apiUrl + '/media/')) return u;
   if (/^[a-z0-9_\-./]+$/i.test(u) && !u.includes('..')) return u;
   return '';
 }

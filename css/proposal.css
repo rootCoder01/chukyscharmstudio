@@ -1,0 +1,23 @@
+/* ═══════════════════════════════════════════════════════════════
+   proposal.css — Página donde la clienta elige su nuevo horario (propuesta.html)
+   ═══════════════════════════════════════════════════════════════ */
+.prop-main{max-width:520px;padding:24px 18px 40px}
+.prop-hello{font-family:'Fredoka One',cursive;font-size:26px;line-height:1.2;color:var(--text);margin-bottom:6px}
+.prop-lead{font-size:15px;line-height:1.5;color:#4a3d10;margin-bottom:18px}
+.prop-label{font-family:'Fredoka One',cursive;font-size:15px;color:var(--accent-dark);margin:20px 0 10px}
+.prop-options{display:grid;gap:10px;border:none}
+.prop-option{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:14px 16px;background:var(--white);border:2.5px solid rgba(200,17,26,.4);border-radius:16px;font-family:'Nunito',sans-serif;text-align:left;color:var(--text);cursor:pointer;transition:background .15s,border-color .15s}
+.prop-option:hover{border-color:var(--accent)}
+.prop-option:focus-visible{outline:3px solid var(--accent-dark);outline-offset:2px}
+.prop-option[aria-checked=true]{background:var(--accent);border-color:var(--accent-dark);color:var(--gold)}
+.prop-mark{flex:0 0 26px;height:26px;border-radius:50%;border:2.5px solid rgba(200,17,26,.45);display:flex;align-items:center;justify-content:center}
+.prop-option[aria-checked=true] .prop-mark{border-color:transparent}
+.prop-mark img{width:26px;height:26px;object-fit:contain}
+.prop-day{display:block;font-family:'Fredoka One',cursive;font-size:17px}
+.prop-hour{display:block;font-size:14px;font-weight:700;margin-top:2px}
+.prop-hold{font-size:13px;font-weight:700;color:#4a3d10;margin:12px 0 18px;text-align:center}
+.prop-none{display:block;margin:14px auto 0;min-height:44px;padding:8px 14px;background:none;border:none;font-family:'Fredoka One',cursive;font-size:15px;color:var(--accent-dark);text-decoration:underline;cursor:pointer}
+.prop-result{text-align:center}
+.prop-result img{height:190px;margin-bottom:10px}
+.prop-result .cita-summary{text-align:left}
+.prop-result a.cta-btn{text-decoration:none}

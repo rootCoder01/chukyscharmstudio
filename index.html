@@ -9,9 +9,10 @@
   Política de seguridad de contenido (CSP) de respaldo.
   La versión completa va como encabezado del hosting (staticwebapp.config.json).
   Esta copia protege mientras la página esté en un hosting sin encabezados propios (GitHub Pages).
-  Si cambias apiUrl en js/config.js, agrega esa dirección a connect-src aquí y en staticwebapp.config.json.
+  http://localhost:8080 es el backend en tu computadora; en la página publicada no se usa.
+  Al poner CLOUD_API en js/config.js, agrega esa dirección a connect-src, img-src y media-src aquí y en staticwebapp.config.json.
 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: http://localhost:8080; media-src 'self' http://localhost:8080; font-src 'self'; connect-src 'self' http://localhost:8080; base-uri 'self'; form-action 'self'; object-src 'none'"/>
 <meta name="referrer" content="strict-origin-when-cross-origin"/>
 <link rel="icon" href="assets/img/Chucky.png"/>
 <link rel="preload" href="assets/fonts/lilita-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin/>
@@ -354,6 +355,16 @@
       <p class="sec-label">Paso 4 de 4</p>
       <p class="sec-title">Anticipo de Cita</p>
     </div>
+    <!-- Al regresar de Mercado Pago (js/booking/payment-return.js) -->
+    <div class="pay-waiting" id="payWaiting" hidden>
+      <div role="status">
+        <p class="pay-wait-title" id="payWaitTitle"></p>
+        <p class="pay-wait-text" id="payWaitText"></p>
+      </div>
+      <a class="cta-btn" id="payContinue" hidden>Continuar con el pago</a>
+      <button class="cta-btn secondary" type="button" id="payCancel" data-action="cancel-payment" hidden>Elegir otro horario</button>
+    </div>
+    <div id="payForm">
     <div class="cita-summary" id="citaSummary4P"></div>
     <div class="payment-card">
       <div class="pay-amount-box">
@@ -372,41 +383,18 @@
         <p class="waiver-hint" id="waiverHint">Si el estudio te envió un código por WhatsApp, escríbelo aquí y no pagas el anticipo. Si es un código personal, usa el mismo celular que diste al estudio.</p>
         <div class="waiver-ok" id="waiverOk"><span id="waiverOkText"></span><button type="button" data-action="remove-waiver">Quitar</button></div>
       </div>
-      <div id="cardFields">
-      <div class="card-form-grid">
-        <div class="card-full">
-          <label class="field-label">Número de Tarjeta *</label>
-          <input class="field-input" type="text" id="cardNum" placeholder="1234 5678 9012 3456" maxlength="19" autocomplete="off" inputmode="numeric"/>
-          <p class="field-error" id="errCardNum">Número de tarjeta inválido (16 dígitos)</p>
+      <div id="payInfo">
+        <p class="pay-info-text">Al continuar apartamos tu horario 15 minutos y te llevamos a la página segura de Mercado Pago. Ahí pagas con tarjeta o con tu saldo, y regresas aquí con tu cita confirmada.</p>
+        <div class="security-badges">
+          <span class="badge">🔒 Mercado Pago</span><span class="badge">Crédito</span><span class="badge">Débito</span>
         </div>
-        <div>
-          <label class="field-label">Nombre en tarjeta *</label>
-          <input class="field-input" type="text" id="cardName" placeholder="COMO APARECE EN LA TARJETA" autocomplete="off"/>
-          <p class="field-error" id="errCardName">Ingresa el Nombre del Titular</p>
-        </div>
-        <div class="card-exp-cvv">
-          <div>
-            <label class="field-label">Vencimiento *</label>
-            <input class="field-input" type="text" id="cardExp" placeholder="MM/AA" maxlength="5" autocomplete="off" inputmode="numeric"/>
-            <p class="field-error" id="errCardExp">Formato MM/AA</p>
-          </div>
-          <div>
-            <label class="field-label">CVV *</label>
-            <input class="field-input" type="password" id="cardCvv" placeholder="•••" maxlength="4"/>
-            <p class="field-error" id="errCardCvv">CVV inválido</p>
-          </div>
-        </div>
-      </div>
-      <div class="security-badges">
-        <span class="badge">🔒 SSL Seguro</span><span class="badge">Visa</span>
-        <span class="badge">Mastercard</span><span class="badge">OXXO Pay</span>
-      </div>
       </div>
     </div>
     <div class="global-err" id="payGlobalErr"></div>
     <button class="cta-btn" type="button" id="payBtn" data-action="pay">Pagar anticipo $100 MXN</button>
     <p id="payFootnote" class="pay-footnote">Tu cita se confirma únicamente con pago exitoso</p>
     <button class="cta-btn secondary" type="button" data-action="go-step" data-arg="3">← Volver</button>
+    </div>
   </div>
 
   <!-- ─── PASO 5: ÉXITO ─── -->
@@ -425,7 +413,9 @@
         <canvas class="success-anim" id="successCanvas" aria-hidden="true"></canvas>
       </div>
       <p class="success-title">¡Cita Confirmada!</p>
-      <p class="success-sub">Hemos enviado la confirmación a tu WhatsApp.<br>¡Te esperamos con muchas ganas!</p>
+      <p class="success-sub" id="successSub">¡Te esperamos con muchas ganas!</p>
+      <!-- Avance de las imágenes de referencia (js/booking/references.js) -->
+      <p class="ref-status" id="refStatus" aria-live="polite" hidden></p>
       <div class="confirm-card" id="confirmCard"></div>
       <!-- Guardar la cita en el calendario del celular (js/booking/add-to-calendar.js) -->
       <div class="calendar-add">
@@ -434,7 +424,7 @@
       </div>
       <div class="receipt-actions">
         <button class="cta-btn" type="button" data-action="download-pdf">⬇ Descargar comprobante PDF</button>
-        <button class="cta-btn" type="button" data-action="resend-whatsapp">💬 Reenviar por WhatsApp</button>
+        <button class="cta-btn" type="button" id="resendBtn" data-action="resend-whatsapp">💬 Reenviar por WhatsApp</button>
         <button class="cta-btn receipt-wide" type="button" data-action="reset">+ Reservar otra cita</button>
       </div>
       <p id="successActionMsg" class="success-action-msg" aria-live="polite"></p>
